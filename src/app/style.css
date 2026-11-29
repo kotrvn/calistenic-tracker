@@ -22,7 +22,7 @@ nav a { text-decoration: none; color: var(--muted); padding: 10px 14px; border-r
 nav a[aria-current] { background: var(--surface); color: var(--accent); }
 main { max-width: 1112px; padding: 32px 24px 125px; margin: auto; }
 .hero { position: relative; isolation: isolate; overflow: hidden; min-height: 274px; padding: 28px 34px; border-radius: 24px; border: 1px solid var(--line); background: #23291e; display: flex; align-items: flex-end; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #20271b 12%, #20271b 38%, #20271b38 76%, #20271b55), url("./images/technique/inverted-row-01-top.jpg") right 43% / 62% auto no-repeat; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #20271b 12%, #20271b 38%, #20271b38 76%, #20271b55), url("/images/technique/inverted-row-01-top.jpg") right 43% / 62% auto no-repeat; }
 .hero p { margin: 6px 0 0; color: #c6d0bb; }
 .kicker { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 h1, h2, p { margin-top: 0; }
@@ -79,7 +79,21 @@ label { display: grid; gap: 5px; color: var(--muted); font-size: .85rem; }
   nav a { font-size: .74rem; padding: 12px 6px; }
   main { padding: 16px 14px 125px; }
   .hero { min-height: 225px; padding: 20px; }
-  .hero::before { background: linear-gradient(90deg,#20271b 5%,#20271bd9 40%,#20271b30),url("./images/technique/inverted-row-01-top.jpg") 60% center / cover no-repeat; }
+  .hero::before { background: linear-gradient(90deg,#20271b 5%,#20271bd9 40%,#20271b30),url("/images/technique/inverted-row-01-top.jpg") 60% center / cover no-repeat; }
   .grid { grid-template-columns: 1fr; gap: 15px; margin-top: 16px; }
   .rest { right: 12px; bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+
+/* Keep one-finger vertical scrolling while suppressing viewport gestures. */
+html, body, dialog {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+html { overflow-x: clip; }
+html:has(dialog[open]) { overflow: hidden; }
+dialog::backdrop { touch-action: none; }
+.exercise-head img, .slide { -webkit-user-drag: none; }
+.storage-error { color: #ffd388; }
+@media (hover: none) and (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
 }
