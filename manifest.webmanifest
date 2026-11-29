@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Ритм — трекер калистеники",
+  "short_name": "Ритм",
+  "lang": "ru",
+  "description": "Тренировки, техника упражнений, прогресс и питание.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141612",
+  "theme_color": "#141612",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

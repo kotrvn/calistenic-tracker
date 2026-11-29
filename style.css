@@ -1,0 +1,85 @@
+:root {
+  color-scheme: dark;
+  --bg: #141612; --surface: #1f221c; --line: #33382e; --text: #f3f4ed;
+  --muted: #a5ad9b; --accent: #d3ff63; --radius: 18px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+button, input, select { font: inherit; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.top { border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1112px; min-height: 75px; margin: auto; padding: 0 24px; }
+.brand { display: flex; align-items: center; font-size: 25px; font-weight: 950; letter-spacing: -.06em; text-decoration: none; }
+.brand-dot { color: var(--accent); }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; margin-right: 9px; border-radius: 9px; background: var(--accent); color: var(--bg); font-size: 27px; }
+nav { display: flex; gap: 8px; }
+nav a { text-decoration: none; color: var(--muted); padding: 10px 14px; border-radius: 9px; font-size: .9rem; }
+nav a[aria-current] { background: var(--surface); color: var(--accent); }
+main { max-width: 1112px; padding: 32px 24px 125px; margin: auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 274px; padding: 28px 34px; border-radius: 24px; border: 1px solid var(--line); background: #23291e; display: flex; align-items: flex-end; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #20271b 12%, #20271b 38%, #20271b38 76%, #20271b55), url("./images/technique/inverted-row-01-top.jpg") right 43% / 62% auto no-repeat; }
+.hero p { margin: 6px 0 0; color: #c6d0bb; }
+.kicker { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+h1, h2, p { margin-top: 0; }
+h1 { font-size: clamp(2.25rem, 6vw, 4.35rem); line-height: .98; letter-spacing: -.075em; margin: 11px 0; }
+h2 { font-size: 1.35rem; letter-spacing: -.035em; margin: 0; }
+h3 { margin: 0; font-size: 1rem; }
+.subtle { color: var(--muted); font-size: .88rem; }
+.grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(245px, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+.stack { display: grid; gap: 15px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.section-head, .exercise-head, .split, .rest, .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tabs { display: flex; gap: 5px; }
+button { color: var(--text); background: transparent; border: 0; border-radius: 10px; min-height: 40px; }
+.secondary, .tab, .step { border: 1px solid var(--line); padding: 0 12px; }
+.tab[aria-pressed=true] { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 800; }
+.primary { padding: 0 16px; min-height: 46px; background: var(--accent); color: #14180e; font-weight: 800; }
+button:disabled { cursor: default; opacity: .42; }
+.exercise-head { justify-content: flex-start; margin-bottom: 13px; }
+.exercise-head img { width: 65px; height: 52px; object-fit: cover; border-radius: 9px; }
+.exercise-head button { text-align: left; padding: 0; flex: 1; }
+.exercise-head small { display: block; margin-top: 5px; color: var(--muted); }
+.exercise-head .chevron { color: var(--accent); padding: 0 3px; }
+.sets { display: flex; gap: 8px; flex-wrap: wrap; }
+.set { display: flex; align-items: center; border-radius: 9px; border: 1px solid var(--line); background: #181b16; }
+input { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: #181b16; }
+.set input { width: 52px; border: 0; background: transparent; text-align: center; }
+.set button { width: 36px; padding: 0; color: var(--muted); }
+.set.done { border-color: #829b4f; }
+.set.done button { color: var(--accent); }
+.side h2 { margin-bottom: 12px; }
+progress { width: 100%; height: 9px; accent-color: var(--accent); }
+.days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; text-align: center; margin: 10px 0; }
+.day { font-size: .67rem; color: var(--muted); }
+.day b { width: 100%; display: block; padding: 8px 0; margin-top: 5px; border-radius: 6px; background: #181b16; color: var(--muted); }
+.day.today b { color: var(--bg); background: var(--accent); }
+.day.scheduled:not(.today) b { color: var(--accent); }
+.rest { position: fixed; z-index: 3; bottom: calc(18px + env(safe-area-inset-bottom)); right: 20px; padding: 10px 12px; border: 1px solid #829b4f; border-radius: 14px; background: #252d1d; box-shadow: 0 7px 28px #0009; }
+.rest strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+dialog { width: min(580px, calc(100% - 24px)); max-height: 90dvh; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: #080a07dc; }
+.slide { width: 100%; height: min(44vh, 320px); object-fit: contain; border-radius: 12px; background: #151711; margin: 12px 0; }
+.source { color: var(--muted); font-size: .76rem; }
+.page-title { margin-bottom: 25px; }
+form { display: grid; gap: 12px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(105px,1fr)); gap: 10px; }
+label { display: grid; gap: 5px; color: var(--muted); font-size: .85rem; }
+.log { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.log li { border-bottom: 1px solid var(--line); padding-bottom: 9px; }
+.chart { width: 100%; height: 150px; margin-top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 700px) {
+  .bar { min-height: 60px; gap: 8px; padding: 0 15px; }
+  nav { position: fixed; inset: auto 0 0; z-index: 4; background: #1b1e18; border-top: 1px solid var(--line); justify-content: space-around; gap: 2px; padding: 6px 5px calc(6px + env(safe-area-inset-bottom)); }
+  nav a { font-size: .74rem; padding: 12px 6px; }
+  main { padding: 16px 14px 125px; }
+  .hero { min-height: 225px; padding: 20px; }
+  .hero::before { background: linear-gradient(90deg,#20271b 5%,#20271bd9 40%,#20271b30),url("./images/technique/inverted-row-01-top.jpg") 60% center / cover no-repeat; }
+  .grid { grid-template-columns: 1fr; gap: 15px; margin-top: 16px; }
+  .rest { right: 12px; bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
