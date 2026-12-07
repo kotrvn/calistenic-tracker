@@ -15,7 +15,9 @@ const selected = ref(workouts.planFor(day.value));
 const plan = computed(() => plans[selected.value]);
 const items = computed(() => workouts.prescription(day.value, selected.value));
 const draftId = computed(() => `${day.value}:${selected.value}`);
-const draft = computed(() => workouts.drafts[draftId.value] || {});
+const activeDraft = computed(() => workouts.drafts[draftId.value]);
+const started = computed(() => Boolean(activeDraft.value));
+const draft = computed(() => activeDraft.value || {});
 const total = computed(() => items.value.reduce((sum, { sets }) => sum + sets, 0));
 const done = computed(() => items.value.reduce((sum, { id, sets }) =>
   sum + Array.from({ length: sets }, (_, i) => draft.value[`${id}:${i}`]?.done).filter(Boolean).length, 0));
@@ -85,8 +87,9 @@ function finish() {
         <button v-for="(option, i) in plans" :key="option.label" class="tab" :aria-pressed="i === selected" @click="selected = i">{{ option.label }}</button>
       </div></div>
       <p class="subtle">Разминка 7–10 мин · суставная гимнастика, плечи и кисти, лопаточные подтягивания, лёгкие приседания.</p>
+      <button v-if="!started" class="primary" @click="workouts.start(draftId)">Начать тренировку</button>
       <p v-if="plan.cue" class="subtle">{{ plan.cue }}</p>
-      <article v-for="{ id, sets, target, min, max, unit, side, rest, cue } in items" :key="id" class="card">
+      <article v-for="{ id, sets, reps, min, max, unit, side, rest, cue } in items" :key="id" class="card">
         <div class="exercise-head">
           <img v-if="exercises[id].slides?.length" :src="photo(exercises[id].slides[0][0])" alt="" width="65" height="52" draggable="false">
           <button @click="emit('technique', id)"><strong>{{ exercises[id].name }}</strong>
@@ -94,17 +97,17 @@ function finish() {
           <span class="chevron" aria-hidden="true">↗</span>
         </div>
         <p v-if="cue" class="subtle">{{ cue }}</p>
-        <div class="sets">
+        <div v-if="started" class="sets">
           <div v-for="n in sets" :key="n" class="set" :class="{ done: draft[`${id}:${n - 1}`]?.done }">
-            <input type="number" min="0" max="999" required inputmode="numeric" :value="draft[`${id}:${n - 1}`]?.reps ?? target"
+            <input type="number" min="0" max="999" required inputmode="numeric" :value="draft[`${id}:${n - 1}`]?.reps ?? reps[n - 1]"
               :aria-label="`${exercises[id].name}, ${unit === 'seconds' ? 'секунды' : 'повторения'} в подходе ${n}`" @input="updateReps($event, `${id}:${n - 1}`)"
-              @blur="resetInvalid($event, `${id}:${n - 1}`, target)">
+              @blur="resetInvalid($event, `${id}:${n - 1}`, reps[n - 1])">
             <button :aria-pressed="Boolean(draft[`${id}:${n - 1}`]?.done)" :aria-label="`${exercises[id].name}, отметить подход ${n}`"
-              @click="toggleSet(`${id}:${n - 1}`, target, rest)">✓</button>
+              @click="toggleSet(`${id}:${n - 1}`, reps[n - 1], rest)">✓</button>
           </div>
         </div>
       </article>
-      <button class="primary" :disabled="!done" @click="finish">Сохранить тренировку</button>
+      <button v-if="started" class="primary" :disabled="!done" @click="finish">Сохранить тренировку</button>
     </section>
     <aside class="side stack" aria-label="Сводка">
       <section class="card"><h2>Подходы</h2><strong>{{ done }} / {{ total }}</strong>

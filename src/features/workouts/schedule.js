@@ -28,6 +28,8 @@ function reducedSets(items) {
 export function prescribeWorkout(anchor, day, plan, history) {
   const deload = programWeek(anchor, day) === 4;
   const previous = history.filter((entry) => entry.plan === plan && entry.date < day).slice(-2);
+  const latest = history.reduce((result, entry) =>
+    entry.plan === plan && entry.date <= day && (!result || entry.date >= result.date) ? entry : result, null);
   const items = plans[plan].items;
   const counts = deload ? reducedSets(items) : items.map(({ sets }) => sets);
   return items.map((item, index) => {
@@ -37,6 +39,7 @@ export function prescribeWorkout(anchor, day, plan, history) {
     const target = completed && !deload
       ? Math.max(min, Math.min(max, Math.min(...previous.flatMap((entry) => entry.reps[id])) + step))
       : min;
-    return { ...item, sets: counts[index], target };
+    const reps = Array.from({ length: counts[index] }, (_, set) => latest?.reps[id]?.[set] ?? target);
+    return { ...item, sets: counts[index], reps };
   });
 }

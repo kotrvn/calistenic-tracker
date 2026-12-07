@@ -36,7 +36,12 @@ async function install() {
 watch(() => workouts.restUntil, () => { now.value = Date.now(); }, { flush: 'sync' });
 watch(() => route.name, () => modal.value?.close());
 onMounted(() => {
-  timer = setInterval(() => { now.value = Date.now(); }, 250);
+  timer = setInterval(() => {
+    const current = Date.now();
+    const deadline = workouts.restUntil;
+    if (now.value < deadline && current >= deadline) navigator.vibrate?.([180, 90, 180]);
+    now.value = current;
+  }, 250);
   window.addEventListener('beforeinstallprompt', capturePrompt);
   window.addEventListener('appinstalled', markInstalled);
 });

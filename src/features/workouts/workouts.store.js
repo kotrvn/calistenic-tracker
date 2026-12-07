@@ -10,6 +10,9 @@ export const useWorkouts = defineStore('workouts', {
     prescription: (state) => (day, plan) => prescribeWorkout(state.anchor, day, plan, state.history),
   },
   actions: {
+    start(draftId) {
+      this.drafts[draftId] ||= {};
+    },
     updateSet(draftId, id, values, restSeconds = null) {
       this.$patch((state) => {
         const draft = state.drafts[draftId] ||= {};
