@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 const sections = {
   training: () => import('../features/workouts/Training.vue'),
   history: () => import('../features/workouts/History.vue'),
+  technique: () => import('../features/workouts/TechniqueLibrary.vue'),
   progress: () => import('../features/progress/Progress.vue'),
   food: () => import('../features/nutrition/Food.vue'),
 };

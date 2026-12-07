@@ -117,9 +117,7 @@ function finish() {
           {{ entry.weekday }}<b :aria-label="entry.label">{{ entry.completed ? '✓' : entry.date }}</b>
         </div>
       </div><span class="subtle">{{ workouts.offset(day) % 2 === 0 ? 'По плану сегодня тренировка' : 'По плану сегодня отдых' }}</span></section>
-      <section class="card"><h2>Библиотека техники</h2><div class="stack">
-        <button v-for="(item, id) in exercises" :key="id" class="secondary" @click="emit('technique', id)">{{ item.name }}</button>
-      </div><p class="source" style="margin: 10px 0 0">Фото в обложке — Colossus Fitness · CC BY 3.0</p></section>
+      <p class="source">Фото в обложке — Colossus Fitness · CC BY 3.0</p>
     </aside>
   </div>
 </template>

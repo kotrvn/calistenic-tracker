@@ -58,8 +58,7 @@ onUnmounted(() => {
     <nav aria-label="Разделы">
       <RouterLink :to="{ name: 'training' }">Тренировка</RouterLink>
       <RouterLink :to="{ name: 'history' }">История</RouterLink>
-      <RouterLink :to="{ name: 'progress' }">Прогресс</RouterLink>
-      <RouterLink :to="{ name: 'food' }">Питание</RouterLink>
+      <RouterLink :to="{ name: 'technique' }">Библиотека техники</RouterLink>
     </nav>
     <button v-if="!installed" class="install secondary" @click="install">Установить</button>
   </div></header>
