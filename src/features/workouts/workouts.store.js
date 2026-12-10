@@ -1,15 +1,19 @@
 import { defineStore } from 'pinia';
 import { dateKey } from '../../shared/dates.js';
+import { kettlebellWeights } from './plans.js';
 import { daysSince, prescribeWorkout, scheduledPlan } from './schedule.js';
 
 export const useWorkouts = defineStore('workouts', {
-  state: () => ({ anchor: dateKey(), drafts: {}, history: [], restUntil: 0 }),
+  state: () => ({ anchor: dateKey(), drafts: {}, history: [], restUntil: 0, weights: {} }),
   getters: {
     offset: (state) => (day) => daysSince(state.anchor, day),
     planFor: (state) => (day) => scheduledPlan(state.anchor, day),
     prescription: (state) => (day, plan) => prescribeWorkout(state.anchor, day, plan, state.history),
   },
   actions: {
+    setWeight(id, weight) {
+      if (kettlebellWeights.includes(weight)) this.weights[id] = weight;
+    },
     start(draftId) {
       this.drafts[draftId] ||= {};
     },

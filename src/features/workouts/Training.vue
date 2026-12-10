@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 import { dateKey, dateLabel, parseDate } from '../../shared/dates.js';
 import { exercises, photo } from './exercises.js';
 import { programWeek } from './schedule.js';
-import { plans, rangeLabel } from './plans.js';
+import { kettlebellWeights, plans, rangeLabel } from './plans.js';
 import { useWorkouts } from './workouts.store.js';
 
 const emit = defineEmits(['technique']);
@@ -12,6 +12,7 @@ const workouts = useWorkouts();
 const router = useRouter();
 const day = ref(dateKey());
 const selected = ref(workouts.planFor(day.value));
+const coverDirectory = `${import.meta.env.BASE_URL}images/covers/`;
 const plan = computed(() => plans[selected.value]);
 const items = computed(() => workouts.prescription(day.value, selected.value));
 const draftId = computed(() => `${day.value}:${selected.value}`);
@@ -76,27 +77,43 @@ function finish() {
 </script>
 
 <template>
-  <section class="hero"><div>
-    <span class="kicker">{{ dateLabel(day, { weekday: 'long', day: 'numeric', month: 'long' }) }}</span>
-    <h1>Тренировка {{ plan.label }}</h1>
-    <p>{{ plan.name }} · Неделя {{ currentWeek }} из 8 · {{ items.length }} упражнений<span v-if="reduced"> · разгрузочная неделя</span></p>
-  </div></section>
+  <section class="hero" :style="{ '--cover': `url(${coverDirectory}${plan.cover})` }">
+    <div class="hero-content">
+      <span class="kicker">{{ dateLabel(day, { weekday: 'long', day: 'numeric', month: 'long' }) }}</span>
+      <h1>Тренировка {{ plan.label }}</h1>
+      <p>{{ plan.name }} · Неделя {{ currentWeek }} из 8<span v-if="reduced"> · разгрузка</span></p>
+      <div class="hero-controls">
+        <div class="tabs" role="group" aria-label="Выбор тренировки">
+          <button v-for="(option, i) in plans" :key="option.label" class="tab" :aria-pressed="i === selected" @click="selected = i">{{ option.label }}</button>
+        </div>
+        <button v-if="!started" class="primary" @click="workouts.start(draftId)">Начать тренировку</button>
+        <div v-else class="session-progress">
+          <span>Подходы <strong>{{ done }} / {{ total }}</strong></span>
+          <progress :value="done" :max="total" aria-label="Выполнено подходов"></progress>
+        </div>
+      </div>
+    </div>
+  </section>
   <div class="grid">
     <section class="stack" aria-label="Упражнения">
-      <div class="section-head"><h2>Упражнения</h2><div class="tabs" aria-label="Выбор тренировки">
-        <button v-for="(option, i) in plans" :key="option.label" class="tab" :aria-pressed="i === selected" @click="selected = i">{{ option.label }}</button>
-      </div></div>
-      <p class="subtle">Разминка 7–10 мин · суставная гимнастика, плечи и кисти, лопаточные подтягивания, лёгкие приседания.</p>
-      <button v-if="!started" class="primary" @click="workouts.start(draftId)">Начать тренировку</button>
+      <div class="section-head"><h2>Упражнения</h2><span class="subtle">{{ items.length }} в плане</span></div>
+      <p class="subtle warmup"><strong>Разминка 7–10 мин</strong> · суставная гимнастика, плечи и кисти, лопаточные подтягивания, лёгкие приседания.</p>
       <p v-if="plan.cue" class="subtle">{{ plan.cue }}</p>
-      <article v-for="{ id, sets, reps, min, max, unit, side, rest, cue } in items" :key="id" class="card">
-        <div class="exercise-head">
-          <img v-if="exercises[id].slides?.length" :src="photo(exercises[id].slides[0][0])" alt="" width="65" height="52" draggable="false">
-          <button @click="emit('technique', id)"><strong>{{ exercises[id].name }}</strong>
-            <small>{{ sets }} × {{ rangeLabel({ min, max, unit, side }) }} · {{ rest ? `отдых ${rest} сек` : 'без отдыха' }}</small></button>
+      <article v-for="{ id, sets, reps, min, max, unit, side, rest, cue, kettlebell } in items" :key="id" class="card">
+        <button class="exercise-head" @click="emit('technique', id)">
+          <img v-if="exercises[id].slides?.length" :src="photo(exercises[id].slides[0][0])" alt="" width="72" height="58" draggable="false">
+          <span><strong>{{ exercises[id].name }}</strong>
+            <small>{{ sets }} × {{ rangeLabel({ min, max, unit, side }) }} · {{ rest ? `отдых ${rest} сек` : 'без отдыха' }}</small></span>
           <span class="chevron" aria-hidden="true">↗</span>
-        </div>
+        </button>
         <p v-if="cue" class="subtle">{{ cue }}</p>
+        <label v-if="kettlebell" class="kettlebell-weight">
+          Вес гири
+          <select :value="workouts.weights[id] ?? kettlebell" :aria-label="`Вес гири: ${exercises[id].name}`"
+            @change="workouts.setWeight(id, Number($event.target.value))">
+            <option v-for="weight in kettlebellWeights" :key="weight" :value="weight">{{ weight }} кг</option>
+          </select>
+        </label>
         <div v-if="started" class="sets">
           <div v-for="n in sets" :key="n" class="set" :class="{ done: draft[`${id}:${n - 1}`]?.done }">
             <input type="number" min="0" max="999" required inputmode="numeric" :value="draft[`${id}:${n - 1}`]?.reps ?? reps[n - 1]"
@@ -110,14 +127,11 @@ function finish() {
       <button v-if="started" class="primary" :disabled="!done" @click="finish">Сохранить тренировку</button>
     </section>
     <aside class="side stack" aria-label="Сводка">
-      <section class="card"><h2>Подходы</h2><strong>{{ done }} / {{ total }}</strong>
-        <progress :value="done" :max="total" aria-label="Выполнено подходов"></progress></section>
       <section class="card"><h2>Эта неделя</h2><p class="subtle">{{ weekFocus[currentWeek - 1] }}</p><div class="days">
         <div v-for="entry in week" :key="entry.value" class="day" :class="{ today: entry.value === day, scheduled: entry.scheduled }">
           {{ entry.weekday }}<b :aria-label="entry.label">{{ entry.completed ? '✓' : entry.date }}</b>
         </div>
       </div><span class="subtle">{{ workouts.offset(day) % 2 === 0 ? 'По плану сегодня тренировка' : 'По плану сегодня отдых' }}</span></section>
-      <p class="source">Фото в обложке — Colossus Fitness · CC BY 3.0</p>
     </aside>
   </div>
 </template>

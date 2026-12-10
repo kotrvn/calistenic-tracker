@@ -13,9 +13,16 @@ const seconds = computed(() => Math.max(0, Math.ceil((workouts.restUntil - now.v
 const time = computed(() => seconds.value
   ? `${Math.floor(seconds.value / 60)}:${String(seconds.value % 60).padStart(2, '0')}` : 'Готово');
 const installed = ref(matchMedia('(display-mode: standalone)').matches || Boolean(navigator.standalone));
+const viewport = window.visualViewport;
+const keyboardOpen = ref(false);
 let prompt;
 let timer;
 
+function updateKeyboardVisibility() {
+  // The keyboard can shrink the visible viewport while fixed elements still use the layout viewport.
+  keyboardOpen.value = Boolean(viewport && viewport.scale === 1 &&
+    document.documentElement.clientHeight - viewport.height > 100);
+}
 function capturePrompt(event) {
   event.preventDefault();
   prompt = event;
@@ -36,6 +43,9 @@ async function install() {
 watch(() => workouts.restUntil, () => { now.value = Date.now(); }, { flush: 'sync' });
 watch(() => route.name, () => modal.value?.close());
 onMounted(() => {
+  updateKeyboardVisibility();
+  viewport?.addEventListener('resize', updateKeyboardVisibility);
+  window.addEventListener('resize', updateKeyboardVisibility);
   timer = setInterval(() => {
     const current = Date.now();
     const deadline = workouts.restUntil;
@@ -47,6 +57,8 @@ onMounted(() => {
 });
 onUnmounted(() => {
   clearInterval(timer);
+  viewport?.removeEventListener('resize', updateKeyboardVisibility);
+  window.removeEventListener('resize', updateKeyboardVisibility);
   window.removeEventListener('beforeinstallprompt', capturePrompt);
   window.removeEventListener('appinstalled', markInstalled);
 });
@@ -55,10 +67,10 @@ onUnmounted(() => {
 <template>
   <header class="top"><div class="bar">
     <RouterLink class="brand" :to="{ name: 'training' }"><span class="mark" aria-hidden="true">ϟ</span> РИТМ<span class="brand-dot">.</span></RouterLink>
-    <nav aria-label="Разделы">
+    <nav :class="{ 'keyboard-open': keyboardOpen }" aria-label="Разделы">
       <RouterLink :to="{ name: 'training' }">Тренировка</RouterLink>
       <RouterLink :to="{ name: 'history' }">История</RouterLink>
-      <RouterLink :to="{ name: 'technique' }">Библиотека техники</RouterLink>
+      <RouterLink :to="{ name: 'technique' }">Техника</RouterLink>
     </nav>
     <button v-if="!installed" class="install secondary" @click="install">Установить</button>
   </div></header>
@@ -70,7 +82,7 @@ onUnmounted(() => {
       </KeepAlive>
     </RouterView>
   </main>
-  <aside v-if="workouts.restUntil" class="rest" aria-label="Таймер отдыха">
+  <aside v-if="workouts.restUntil" class="rest" :class="{ 'keyboard-open': keyboardOpen }" aria-label="Таймер отдыха">
     <span>Отдых <strong>{{ time }}</strong></span>
     <button class="secondary" @click="workouts.stopRest()">Закрыть</button>
   </aside>

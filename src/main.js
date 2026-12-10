@@ -5,15 +5,11 @@ import { createAppRouter } from './app/router.js';
 import { connectPersistence } from './app/persistence.js';
 import { registerOfflineWorker } from './app/platform.js';
 import { useWorkouts } from './features/workouts/workouts.store.js';
-import { useMeasurements } from './features/progress/measurements.store.js';
-import { useNutrition } from './features/nutrition/nutrition.store.js';
 import './app/style.css';
 
 const pinia = createPinia();
 const storageError = connectPersistence([
-  [useWorkouts(pinia), ['anchor', 'drafts', 'history', 'restUntil']],
-  [useMeasurements(pinia), ['measures']],
-  [useNutrition(pinia), ['food']],
+  [useWorkouts(pinia), ['anchor', 'drafts', 'history', 'restUntil', 'weights']],
 ]);
 const router = createAppRouter();
 

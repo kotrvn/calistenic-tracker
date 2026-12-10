@@ -26,6 +26,7 @@ self.addEventListener('fetch', (event) => {
   }
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    return await cache.match(event.request) || fetch(event.request);
+    // This cache contains only static build files, independent of request headers.
+    return await cache.match(event.request, { ignoreVary: true }) || fetch(event.request);
   })());
 });

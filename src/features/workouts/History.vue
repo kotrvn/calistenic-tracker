@@ -11,8 +11,14 @@ const workouts = useWorkouts();
   <div v-if="workouts.history.length" class="stack">
     <article v-for="(entry, i) in [...workouts.history].reverse()" :key="i" class="card stack">
       <div class="split"><h2>Тренировка {{ plans[entry.plan].label }}</h2><span class="subtle">{{ dateLabel(entry.date) }}</span></div>
-      <ul class="log"><li v-for="(values, id) in entry.reps" :key="id">{{ exercises[id].name }} · {{ values.join(' / ') }} {{ exercises[id].unit === 'seconds' ? 'сек' : 'повт.' }}</li></ul>
+      <ul class="log"><li v-for="(values, id) in entry.reps" :key="id" class="split">
+        <span>{{ exercises[id].name }}</span>
+        <strong class="result">{{ values.join(' / ') }} {{ exercises[id].unit === 'seconds' ? 'сек' : 'повт.' }}</strong>
+      </li></ul>
     </article>
   </div>
-  <p v-else class="card subtle">Здесь появится первая сохранённая тренировка.</p>
+  <section v-else class="card empty">
+    <h2>Ещё нет тренировок</h2>
+    <RouterLink class="primary" :to="{ name: 'training' }">К тренировке</RouterLink>
+  </section>
 </template>

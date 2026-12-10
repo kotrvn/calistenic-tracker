@@ -6,9 +6,6 @@ const modal = ref();
 const exercise = ref(null);
 const index = ref(0);
 const slide = computed(() => exercise.value?.slides?.[index.value]);
-const credit = computed(() => slide.value?.[2] ?? exercise.value);
-const sourceUrl = computed(() => credit.value?.sourceUrl ||
-  (credit.value?.source ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.value.source)}` : ''));
 let trigger;
 
 async function open(item) {
@@ -39,10 +36,8 @@ defineExpose({ openExercise: (id) => open(exercises[id]), openInstall: () => ope
     <template v-if="exercise && slide">
       <img class="slide" :src="photo(slide[0])" :alt="`${exercise.name}, кадр ${index + 1}`" draggable="false">
       <p>{{ slide[1] }}</p>
-      <p v-if="sourceUrl" class="source">
-        <a :href="sourceUrl" target="_blank" rel="noopener">{{ credit.credit }}</a>
-        <template v-if="credit.license"> · <a :href="credit.license" target="_blank" rel="noopener">Лицензия</a></template>
-      </p>
+      <p v-if="exercise.note">{{ exercise.note }}</p>
+      <p class="source">Иллюстрация создана с помощью ИИ</p>
       <div v-if="exercise.slides.length > 1" class="split">
         <button class="step" :disabled="index === 0" @click="step(-1)">Назад</button>
         <span aria-live="polite">{{ index + 1 }} / {{ exercise.slides.length }}</span>
